@@ -14,3 +14,7 @@ class WebConfig(AppConfig):
         import web.orders.signals
         import web.payments.signals
         import web.products.signals
+
+        from web import indexnow
+
+        indexnow.connect_signals()
