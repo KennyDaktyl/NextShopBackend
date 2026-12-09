@@ -1,4 +1,4 @@
-"""Tworzy kategorię „Piloty do bram”, producentów i 13 pilotów do bram.
+"""Tworzy kategorię „Piloty do bram”, producentów i pilotów do bram (dane: _gate_remotes_data.py).
 
 Bez --apply działa w transakcji wycofywanej na końcu (podgląd: nic nie zapisuje,
 nie kopiuje plików i nie wysyła rewalidacji). Z --apply zapisuje wszystko w jednej
@@ -83,7 +83,7 @@ def product_texts(remote, brand_name, price):
 
 
 class Command(BaseCommand):
-    help = "Tworzy/synchronizuje kategorię „Piloty do bram” i 13 pilotów do bram."
+    help = "Tworzy/synchronizuje kategorię „Piloty do bram” i pilotów do bram (dane: _gate_remotes_data.py)."
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -296,6 +296,26 @@ class Command(BaseCommand):
         )
 
     def sync_image(self, product, remote):
+        if not product.oryg_image and remote.get("image_file"):
+            path = os.path.join(data.IMAGES_DIR, remote["image_file"])
+            if not os.path.isfile(path):
+                raise CommandError(f"{remote['slug']}: brak pliku zdjęcia {path}")
+            ext = os.path.splitext(path)[1].lower()
+            self.change(
+                f"{remote['slug']}: zdjęcie – {remote['image_file']} → products/{remote['slug']}{ext}"
+            )
+            self.touched_products.add(product.pk)
+            if not self.apply:
+                return
+            with open(path, "rb") as f:
+                content = f.read()
+            # save() wygeneruje miniatury z nazwą wg sluga i z alt/title produktu.
+            product.oryg_image.save(
+                f"{remote['slug']}{ext}", ContentFile(content), save=False
+            )
+            product.save()
+            return
+
         if not product.oryg_image:
             source = Product.objects.filter(pk=remote["service_id"]).first()
             if source is None or not source.oryg_image:

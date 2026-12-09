@@ -1,5 +1,5 @@
 """Komenda create_gate_remotes: podgląd nic nie zapisuje, --apply tworzy kategorię
-i 13 pilotów z własnymi plikami zdjęć, ponowne uruchomienie nic nie zmienia,
+i 15 pilotów z własnymi plikami zdjęć, ponowne uruchomienie nic nie zmienia,
 a pozycje usługowe zostają nietknięte."""
 
 import os
@@ -67,6 +67,9 @@ class CreateGateRemotesTests(TestCase):
         self.services = {}
         remotes = []
         for remote in data.REMOTES:
+            if "service_id" not in remote:  # zdjęcie z pliku w repo, bez usługi
+                remotes.append(remote)
+                continue
             service = Product(
                 name=f"Pilot bramowy {remote['label']} usługa",
                 category=self.service_cat,
@@ -125,11 +128,11 @@ class CreateGateRemotesTests(TestCase):
         self.assertEqual((hormann.name, hormann.slug), ("Hörmann", "hormann"))
         self.assertEqual(
             set(Brand.objects.exclude(slug=None).values_list("name", flat=True)),
-            {"Nice", "CAME", "FAAC", "BFT", "Beninca", "Somfy", "Hörmann"},
+            {"Nice", "CAME", "FAAC", "BFT", "Beninca", "Somfy", "Hörmann", "Wiśniowski", "Elmes"},
         )
 
         products = self.gate_products()
-        self.assertEqual(products.count(), 13)
+        self.assertEqual(products.count(), 15)
         for remote in self.remotes:
             p = products.get(sku=remote["sku"])
             self.assertEqual(p.slug, remote["slug"])
@@ -151,7 +154,8 @@ class CreateGateRemotesTests(TestCase):
             )
             # Nowy plik, nie współdzielony z usługą.
             self.assertTrue(p.oryg_image.name.startswith(f"products/{remote['slug']}"))
-            self.assertNotEqual(p.oryg_image.name, self.services[remote["service_id"]].oryg_image.name)
+            if "service_id" in remote:
+                self.assertNotEqual(p.oryg_image.name, self.services[remote["service_id"]].oryg_image.name)
             thumbs = Thumbnail.objects.filter(product=p, main=True)
             self.assertEqual(thumbs.count(), 3)
             self.assertTrue(all(t.alt == p.image_alt for t in thumbs))
@@ -163,6 +167,22 @@ class CreateGateRemotesTests(TestCase):
         self.assertNotIn("svc-photo", "".join(space.photos.values_list("oryg_image", flat=True)))
 
         self.assertEqual(self.snapshot_services(), self.service_snapshot)
+
+    def test_image_from_repo_file(self):
+        run("--apply")
+        for sku, slug in (("PB-WISNIOWSKI-4K433", "pilot-wisniowski-4-kanalowy"),
+                          ("PB-ELMES-DWB100HT", "pilot-elmes-dwb100ht")):
+            p = self.gate_products().get(sku=sku)
+            self.assertRegex(p.oryg_image.name, rf"^products/{slug}(_[A-Za-z0-9]{{7}})?\.webp$")
+            with p.oryg_image.open("rb") as f, open(
+                os.path.join(data.IMAGES_DIR, f"{slug}.webp"), "rb"
+            ) as src:
+                self.assertEqual(f.read(), src.read())
+            self.assertEqual(Thumbnail.objects.filter(product=p, main=True).count(), 3)
+            self.assertTrue(p.faqs.filter(question__startswith="Jaka bateria").exists())
+        wis = self.gate_products().get(sku="PB-WISNIOWSKI-4K433")
+        self.assertEqual(wis.compatible_brand.name, "Wiśniowski")
+        self.assertIn("MIDO", wis.seo_text)
 
     def test_second_run_is_idempotent(self):
         run("--apply")
@@ -231,7 +251,7 @@ class CreateGateRemotesTests(TestCase):
             [c["name"] for c in body["category"]["breadcrumbs"]], ["Produkty", "Piloty do bram"]
         )
         listing = self.client.get("/api/categories/category-products/piloty-do-bram/").json()
-        self.assertEqual(listing["count"], 13)
+        self.assertEqual(listing["count"], 15)
         self.assertEqual(listing["results"][0]["qty"], 1)
         self.assertTrue(listing["results"][0]["short_description"])
 

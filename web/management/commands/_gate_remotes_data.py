@@ -13,6 +13,8 @@ Procedur programowania nie podajemy – w FAQ jest bezpieczna odpowiedź ogólna
 uruchomieniu komendy (cena 69 zł jest tymczasowa).
 """
 
+import os
+
 SERVICE_URL = "/uslugi/mobilne-kodowanie-pilotow-do-bram"
 PHONE = "506 029 980"
 ADDRESS = "ul. Wspólna 2 w Rybnej"
@@ -78,6 +80,18 @@ BRANDS = {
         "description": "Niemiecki producent bram garażowych, drzwi i napędów do bram.",
         "website": "https://www.hormann.pl",
     },
+    "wisniowski": {
+        "name": "Wiśniowski",
+        "aliases": ["Wiśniowski", "Wisniowski", "WIŚNIOWSKI"],
+        "description": "Polski producent bram garażowych i wjazdowych, ogrodzeń, drzwi oraz napędów do bram.",
+        "website": "https://www.wisniowski.pl",
+    },
+    "elmes": {
+        "name": "Elmes",
+        "aliases": ["Elmes", "ELMES", "Elmes Elektronik"],
+        "description": "Polski producent radiowych systemów zdalnego sterowania i bezprzewodowych systemów alarmowych.",
+        "website": "https://www.elmes.pl",
+    },
 }
 
 # --- Kategoria -------------------------------------------------------------------
@@ -90,13 +104,13 @@ CATEGORY = {
     "h1_tag": "Piloty do bram garażowych i wjazdowych",
     "meta_title": "Piloty do bram Nice, CAME, FAAC, Hörmann – {price} zł | Rybna",
     "meta_description": (
-        "Piloty do bram garażowych i wjazdowych od {price} zł: Nice, CAME, FAAC, BFT, "
-        "Beninca, Somfy, Hörmann. Wysyłka, kodowanie w Rybnej lub z dojazdem."
+        "Piloty do bram od {price} zł: Nice, CAME, FAAC, BFT, Beninca, Somfy, "
+        "Hörmann, Wiśniowski, Elmes. Wysyłka, kodowanie w Rybnej lub z dojazdem."
     ),
     "description": (
         "Piloty do bram wjazdowych i garażowych z napędami Nice, CAME, FAAC, BFT, "
-        "Beninca, Somfy i Hörmann. Pilot od {price} zł, z wysyłką albo do odbioru "
-        "w Rybnej."
+        "Beninca, Somfy, Hörmann i Wiśniowski oraz do systemów Elmes. Pilot od "
+        "{price} zł, z wysyłką albo do odbioru w Rybnej."
     ),
     "seo_text": (
         '<h2 class="mt-6 mb-2 text-xl font-semibold">Jak dobrać pilot do bramy</h2>'
@@ -151,6 +165,15 @@ SOURCES = {
         "https://automatyka.shop/product-pol-31-PILOT-DO-BRAM-BFT-MITTO-B2-RCB-2-KANALOWY.html",
         "https://sklep-elektronik.pl/automatyka-dla-domu/pilot-do-bram-bft-mitto-b2-rcb-b-rcb02-2-kanalowy.html",
     ],
+    "wisniowski_4k": [
+        "opis hurtowni (2026-12): 433,92 MHz, rolling code, 4 kanały, CR2032, ST1/ST2/Optimum/Cover/Pulsar/4k433, bez MIDO, wybrane Lunar/U-Move/GO, odbiorniki Eldrim np. eL3V5Q",
+        "https://www.remote-control-world.eu/gates-doors-c-696/p-remote-control-radiorf-for-wisniowski-st1-st2-optimumcover-pulsar-43392-mhz-same-design-and-functions-p-p-90994 (433,92 MHz, kod zmienny, CR2032)",
+    ],
+    "elmes_dwb100ht": [
+        "opis hurtowni (2026-12): KEELOQ, 433,92 MHz, 3–5 mW, ok. 100 m, GP23A 12 V w komplecie, 50×37×14 mm, tylko urządzenia Elmes",
+        "https://www.pluscom.pl/en/elmes-dwb100ht-two-channels-transmitter-p3115.html",
+        "https://esal.pl/system-elmes/185-dwb100ht-pilot-dwukanalowy-elmes.html (czerwony i zielony przycisk)",
+    ],
 }
 
 GENERAL = "odpowiedź ogólna (brak potwierdzonej instrukcji dla tego egzemplarza)"
@@ -158,6 +181,7 @@ GENERAL = "odpowiedź ogólna (brak potwierdzonej instrukcji dla tego egzemplarz
 # --- Piloty ----------------------------------------------------------------------
 # Klucze:
 #   service_id     – pozycja usługowa, z której kopiujemy plik zdjęcia (nowy plik)
+#   image_file     – zamiast service_id: plik z IMAGES_DIR (zdjęcie od właściciela)
 #   compatible     – slug producenta napędu (BRANDS)
 #   label          – „{Producent} {Model}” używane w frazach i FAQ
 #   meta_label     – wersja do meta title
@@ -834,10 +858,142 @@ REMOTES = [
             f"zdjęcie pilota lub zadzwoń: {PHONE}."
         ),
     },
+    {
+        # Zdjęcie od właściciela (plik w gate_remote_images/), bez pozycji usługowej.
+        "image_file": "pilot-wisniowski-4-kanalowy.webp",
+        "compatible": "wisniowski",
+        "label": "Wiśniowski 4-kanałowy",
+        "meta_label": "Wiśniowski 4-kanałowy 433 MHz",
+        "name": "Pilot do bramy Wiśniowski 4-kanałowy – 433,92 MHz",
+        "slug": "pilot-wisniowski-4-kanalowy",
+        "sku": "PB-WISNIOWSKI-4K433",
+        "color": "czarny z chromowaną ramką",
+        "specs": [
+            ("Do napędów", "Wiśniowski: ST1, ST2, Optimum, Cover, Pulsar, 4k433"),
+            ("Nie współpracuje z", "napędami Wiśniowski MIDO"),
+            ("Częstotliwość", "433,92 MHz"),
+            ("Typ kodu", "zmienny (rolling code)"),
+            ("Liczba przycisków", "4"),
+            ("Zasilanie", "bateria CR2032 (3 V)"),
+            ("Kolor", "czarny, chromowana ramka"),
+            ("W zestawie", "skórzana zawieszka z kółkiem na klucze"),
+        ],
+        "battery": "CR2032 (3 V)",
+        "sources": "wisniowski_4k",
+        "short": "Pilot 4-kanałowy do napędów Wiśniowski ST1, ST2, Optimum, Cover i Pulsar: 433,92 MHz, kod zmienny. Cena {price} zł, wysyłka lub odbiór w Rybnej.",
+        "meta_description": "Pilot do bramy Wiśniowski 4-kanałowy 433,92 MHz za {price} zł: ST1, ST2, Optimum, Cover, Pulsar, 4k433. Kod zmienny. Wysyłka lub kodowanie w Rybnej.",
+        "intro": (
+            "Pilot Wiśniowski 4-kanałowy to kompaktowy nadajnik do bram garażowych "
+            "i wjazdowych z automatyką Wiśniowski. Pracuje na częstotliwości 433,92 MHz "
+            "z kodem zmiennym (rolling code), więc przy każdym naciśnięciu przycisku "
+            "wysyła inny sygnał i nagranego kodu nie da się użyć ponownie. Cztery "
+            "przyciski pozwalają sterować z jednego pilota np. bramą wjazdową, bramą "
+            "garażową i furtką. Ma czarną obudowę z chromowaną ramką, diodę sygnalizującą "
+            "nadawanie i skórzaną zawieszkę z kółkiem, więc wygodnie nosi się go przy "
+            "kluczach. Sprawdzi się jako kolejny pilot dla domownika, zapas do drugiego "
+            "samochodu albo następca zgubionego lub zniszczonego pilota."
+        ),
+        "compat": (
+            "Pilot współpracuje z napędami i odbiornikami Wiśniowski z serii ST1, ST2, "
+            "Optimum, Cover, Pulsar oraz z pilotami 4k433, a także z wybranymi modelami "
+            "Lunar, U-Move i GO. Według dostawcy działa również z wieloma odbiornikami "
+            "Eldrim, np. eL3V5Q. Nie współpracuje z napędami MIDO – jeśli masz taki napęd, "
+            "ten pilot nie zadziała. Liczy się odbiornik zamontowany w Twojej instalacji, "
+            "a nie sam napis Wiśniowski na bramie. Gdy nie wiesz, jaki masz system, "
+            "wyślij mi zdjęcie naklejki z napędu albo obecnego pilota – sprawdzę "
+            "zgodność przed zakupem."
+        ),
+        "recognize": (
+            "Model napędu Wiśniowski znajdziesz na naklejce znamionowej na obudowie "
+            "napędu albo centrali sterującej – szukaj oznaczeń ST1, ST2, Optimum, Cover "
+            "lub Pulsar. Na starym pilocie sprawdź tylną ściankę i miejsce pod klapką "
+            "baterii: często jest tam oznaczenie 4k433 albo częstotliwość 433 MHz. Jeśli "
+            "na naklejce widnieje MIDO, wybierz inny pilot. Pilot zasila płaska bateria "
+            "CR2032, którą łatwo kupić w każdym sklepie."
+        ),
+        "prog_intro": (
+            "Pilot Wiśniowski 4-kanałowy trzeba zapisać w pamięci odbiornika Twojej "
+            "bramy, osobno dla każdego przycisku, którego chcesz używać."
+        ),
+        "replace_answer": (
+            "Tak, jeśli obecny pilot obsługuje napęd Wiśniowski z serii ST1, ST2, "
+            "Optimum, Cover, Pulsar lub system 4k433 na 433,92 MHz. Nie zastąpi pilotów "
+            "do napędów MIDO ani pilotów innych marek. W razie wątpliwości wyślij "
+            f"zdjęcie starego pilota lub zadzwoń: {PHONE}."
+        ),
+    },
+    {
+        "image_file": "pilot-elmes-dwb100ht.webp",
+        "compatible": "elmes",
+        "label": "Elmes DWB100HT",
+        "meta_label": "Elmes DWB100HT 433,92 MHz",
+        "name": "Pilot do bramy Elmes DWB100HT 2-kanałowy – 433,92 MHz",
+        "slug": "pilot-elmes-dwb100ht",
+        "sku": "PB-ELMES-DWB100HT",
+        "color": "czarny z zielonym i czerwonym przyciskiem",
+        "specs": [
+            ("Do urządzeń", "Elmes (odbiorniki i sterowniki radiowe)"),
+            ("Częstotliwość", "433,92 MHz"),
+            ("Typ kodu", "zmienny KEELOQ®"),
+            ("Liczba przycisków", "2 (zielony i czerwony)"),
+            ("Zasięg", "ok. 100 m w terenie otwartym"),
+            ("Moc nadajnika", "3–5 mW"),
+            ("Zasilanie", "bateria GP23A 12 V (w komplecie)"),
+            ("Wymiary", "50 × 37 × 14 mm"),
+            ("Kolor", "czarny"),
+        ],
+        "battery": "GP23A 12 V (w komplecie)",
+        "sources": "elmes_dwb100ht",
+        "short": "Pilot Elmes DWB100HT: 2 przyciski, 433,92 MHz, kod KEELOQ, zasięg ok. 100 m, bateria w komplecie. Cena {price} zł, wysyłka lub odbiór w Rybnej.",
+        "meta_description": "Pilot Elmes DWB100HT 2-kanałowy 433,92 MHz z kodem KEELOQ za {price} zł. Do bram, szlabanów i odbiorników Elmes. Wysyłka, odbiór lub kodowanie w Rybnej.",
+        "intro": (
+            "Pilot Elmes DWB100HT to dwuprzyciskowy nadajnik radiowy z zielonym "
+            "i czerwonym przyciskiem, przeznaczony do urządzeń polskiej firmy Elmes "
+            "Elektronik. Najczęściej obsługuje bramy wjazdowe wspólnot mieszkaniowych, "
+            "szlabany osiedlowe, bramy garażowe i inne urządzenia sterowane odbiornikiem "
+            "Elmes. Pracuje na częstotliwości 433,92 MHz z kodem dynamicznie zmiennym "
+            "KEELOQ® firmy Microchip: każde naciśnięcie przycisku wysyła nowy kod, a "
+            "odbiornik nie przyjmie kodu użytego wcześniej, więc przechwycony sygnał "
+            "nie otworzy bramy. Zasięg w terenie otwartym wynosi ok. 100 m. Pilot jest "
+            "mały (50 × 37 × 14 mm), a bateria GP23A 12 V jest w komplecie."
+        ),
+        "compat": (
+            "DWB100HT współpracuje wyłącznie z odbiornikami i sterownikami Elmes "
+            "pracującymi w systemie KEELOQ na 433,92 MHz. Nie jest to pilot "
+            "samokopiujący ani klonujący – nie skopiujesz do niego sygnału z innego "
+            "pilota. Zanim zacznie działać, trzeba go zapisać w pamięci odbiornika, "
+            "dlatego przed zakupem upewnij się, że masz do niego dostęp. W przypadku "
+            "bramy wspólnoty lub szlabanu osiedlowego zwykle oznacza to kontakt "
+            "z administratorem albo zarządcą. Jeśli nie wiesz, czy Twoje urządzenie to "
+            "Elmes, wyślij zdjęcie obecnego pilota lub odbiornika."
+        ),
+        "recognize": (
+            "Piloty Elmes mają zwykle logo producenta i oznaczenie modelu na obudowie "
+            "albo na płytce widocznej po otwarciu pilota. DWB100HT rozpoznasz po "
+            "czarnej obudowie z dwoma kwadratowymi przyciskami – zielonym u góry "
+            "i czerwonym pod nim – oraz małą diodzie obok. Odbiorniki Elmes to "
+            "niewielkie skrzynki montowane przy bramie lub szlabanie, z nazwą Elmes "
+            "na naklejce. Jeśli Twój obecny pilot wygląda tak samo, to dobry trop."
+        ),
+        "prog_intro": (
+            "Pilot Elmes DWB100HT trzeba zapisać w pamięci odbiornika Elmes, który "
+            "steruje Twoją bramą lub szlabanem."
+        ),
+        "replace_answer": (
+            "Tak, jeśli Twój obecny pilot działa z odbiornikiem Elmes w systemie "
+            "KEELOQ 433,92 MHz – nowy DWB100HT trzeba jednak najpierw zapisać "
+            "w odbiorniku, bo nie skopiuje on kodu ze starego pilota. Nie zadziała "
+            "z urządzeniami innych marek. W razie wątpliwości wyślij zdjęcie pilota "
+            f"lub zadzwoń: {PHONE}."
+        ),
+    },
 ]
 
+# Folder ze zdjęciami pilotów, które nie mają pozycji usługowej („image_file”).
+IMAGES_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gate_remote_images")
+
 # Poprzednie slugi (wersja z „-zamiennik”, online 2026-11-20) – przekierowania 301 we froncie.
-OLD_SLUGS = {r["slug"]: f"{r['slug']}-zamiennik" for r in REMOTES}
+OLD_SLUGS = {r["slug"]: f"{r['slug']}-zamiennik" for r in REMOTES if "service_id" in r}
 
 
 # --- Budowanie treści ------------------------------------------------------------
